@@ -1,0 +1,28 @@
+Misure con Sorgente Beta usando pyVISA. Procedure per lanciare gli script di Santa Cruz
+Ci sono due parti: Acquisizione ed Analisi
+
+ACQUISIZIONE
+- installare i pacchetti python: pyvisa, pyvisa-py, pyserial, pyusb
+- aggiungersi al "dialout" group, anche se si è l'unico utente. "sudo adduser $USER dialout"
+- tutti gli strumenti controllabili via USB o ethernet vanno bene. Per i GPIB bisogna replicare il tutto su windows usando i backend proprietari della National (non è banale, io non l'ho fatto)
+- rm = visa.ResourceManager('@py')
+  resources = rm.list_resources()
+  my_instrument = rm.open_resource(resources[0])
+  Questo è un esempio di come funziona lo script python. IMP: mettere sempre il backend pyvisa '@py'
+- Per il CAEN: accendere i canali che ci interessano (levetta su "HV ON"), scegliere come LBusAdrr=6 (variabile "xx" nel CAEN_PS.py); BaudRate=9600 ; Interclock=OFF e poi mettersi in remoto, collegandosi al PC tramite USB
+- Per l'oscilloscopio: nelle utilities, scegliere remote e impostare "LXI" come controllo. Collegarsi direttamente al pc via ethernet.
+- Il pc deve essere configurato per vedere l'oscilloscopio: impostazioni di rete -> impostazioni IPV4 --> metodo "manuale" --> aggiungere come IP lo stesso IP dell'oscilloscopio, con l'ultimo numero aumentato di un'unità (192.168.1.12 --> 192.168.1.13) la NetMask è 255.255.0.0 --> salvare. Se i settings dell'oscilloscopio non vengono cambiati dallo script, fare restart dell'oscilloscopio. Se la connessione tra PC e oscilloscopio cade dopo pochi minuti il motivo è l'utilizzo di due Netmask diversi tra PC e Scope.
+- Se invece si sceglie di parlare all'oscilloscopio via rete locale (sempre ETHERNET), scegliere sempre LXI come tipo di connessione. Collegare pc e oscilloscopio alla rete. 
+
+- Lanciare l'acquisizione: python DAQRunner.py
+- configurare i settings nel config file che viene aperto e poi chiudere il file
+- scrivere "beta"
+- se è la prima acquisizione con questo file scrivere "y", poi salvare e chiudere il txt che si apre. Altrimenti scrivere "n".
+		- NOTA: se l'oscilloscopio si blocca dopo la prima o cmq dopo poche wfm salvate, stoppare l'acquisizione e selezionare "auto setup" sull'oscilloscopio. Riniziare l'acquisizione.
+- Alla fine della acquiszione verranno prodotti i root files. Uno per voltaggio. Sono raw files in cui si possono plottare solo i pulses.
+
+NOTA: per impostare come logica di trigger un AND tra DUT e trigger: aprire lo script Lecroy.py, scommentare le linee 120,121,122.
+      Il livello del secondo trigger (DUT) viene impostato alla linea 89; mentre le linee da 92 a 99 definiscono il pattern
+
+
+ANALISI: vedi il README presente nella cartella con tutti i python script.

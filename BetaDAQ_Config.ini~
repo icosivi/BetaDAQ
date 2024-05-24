@@ -1,0 +1,97 @@
+[Voltage_Scan]
+
+#list of voltage for BetaScope Scan
+#VOLTAGE_LIST= 100
+VOLTAGE_LIST= 210
+
+#35000
+#for small sensors, 10k is safe to have.
+#number of event for each voltage
+nEvent=60000
+
+
+[Trigger_Setting]
+
+#trigger sensor bias voltage @ roomT
+#TRIGGER_VOLTAGE=10
+#trigger sensor bias voltage @ -25C
+TRIGGER_VOLTAGE=2750
+
+[File_Name]
+
+#Run number
+RUN_NUMBER = 2
+
+#File name, DUT first, Trigger Second, for ex:
+#PARENT_DIR = pippo
+PARENT_DIR = FAST3-HPK2-Split4_+20C
+
+[Oscilloscope]
+
+#name of the Scope
+SCOPE_NAME = lecroy
+
+#ip address
+SCOPE_IP_ADDRESS=169.254.35.23  
+# 192.84.137.254
+#192.168.1.156
+
+#channel on the scope
+ENABLE_CHANNEL=1,2,3,4
+
+#trigger sensor scope channel, single value
+TRIGGER_CHANNEL=2
+
+#dut scope channel, separate by comma
+DUT_CHANNEL=1,3,4
+
+#Trigger type setting on the scope, Threshold is unit of V
+TRIGGER_SETTING_CH=2     
+TRIGGER_SETTING_EDGE=NEG  
+TRIGGER_SETTING_TH=-0.02
+TRIGGER_SETTING_MODE=NORM
+# NORM
+#TRIG for Keysight
+
+[CAEN_PowerSupply]
+#power supply channels
+ENABLE_CHANNEL=0,3
+
+#power supply dut channels
+DUT_CHANNEL=0
+
+#power supply trigger channels
+TRIGGER_CHANNEL=3
+SOFTWARE_COMPLIANCE = 110.0
+#uA
+
+[General_Settting]
+
+#MASTER_PATH =/home/daq/Desktop/EXFLU1/C_shield/raw
+MASTER_PATH =/media/daq/EXTERNAL_USB/FAST3/raw
+#MASTER_PATH =/media/daq/TOSHIBA EXT/CERN_TB_July2023/raw
+
+[Edge_Threshold_Scan]
+
+#bias voltage for scanning
+VOLTAGE_LIST = 10,20
+
+#channel for scanning
+Channel = 3
+
+#power supply channel for DUT
+Power_Channel = 2
+
+#unit V
+Threshold_start = 0.070
+Threshold_end = 0.090
+Threshold_step = 0.01
+
+#time out, second
+Timeout = 15
+
+#maximum time for breaking the scan loop, in second
+MAX_TIME = 60
+
+#number of events per threshold step
+nEvent = 1000
