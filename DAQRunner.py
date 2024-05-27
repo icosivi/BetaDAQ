@@ -14,7 +14,7 @@ if __name__ == "__main__":
 
     DAQ = BetaDAQ("BetaDAQ_Config.ini")
 
-    runningMode = raw_input("\nDo you want to start beta acquisition? [yes, no]: ")
+    runningMode = raw_input("\nDo you want to current monitor acquisition? [yes, no]: ")
     if "yes" in runningMode:
         DAQ.BetaMeas()
     else:

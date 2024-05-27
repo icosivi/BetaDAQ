@@ -52,7 +52,7 @@ class SimpleCaenPowerSupply(object):
           command = "$BD:"+xx+",CMD:MON,CH:{},PAR:{}".format(channel, comm)
 
 	output = self.inst.query(command)
-        print(output)
+        #print(output)
 	if ( output == ""):
 		print (" CAEN does not answer the query, check connection?")
 		return 1

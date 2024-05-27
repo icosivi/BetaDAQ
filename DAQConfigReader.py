@@ -41,6 +41,8 @@ class DAQConfig:
 
         self.DAQMasterDir = ""
 
+        self.DAQtime = ""
+
 
     def ReadDAQConfig(self, configFileName):
         configFile = configparser.ConfigParser()
@@ -51,7 +53,6 @@ class DAQConfig:
             print("Cannot find DAQ configuration file. Exiting")
             os.exit()
 
-        self.ScopeName = str(configFile["Oscilloscope"]["SCOPE_NAME"])
 
         self.PSChannelList =  [ int(x) for x in configFile["CAEN_PowerSupply"]["ENABLE_CHANNEL"].split(",") ]
         self.PSDUTChannel =  [ int(x) for x in configFile["CAEN_PowerSupply"]["DUT_CHANNEL"].split(",") ]
@@ -100,12 +101,6 @@ class DAQConfig:
         print("File name list is created:")
         print(self.FileNameList)
 
-        self.ScopeIP = str(configFile["Oscilloscope"]["SCOPE_IP_ADDRESS"])
-        self.EnableChannelList = [ int(x) for x in configFile["Oscilloscope"]["ENABLE_CHANNEL"].split(",") ]
-        self.DUTChannelList = [ int(x) for x in configFile["Oscilloscope"]["DUT_CHANNEL"].split(",") ]
-        self.TriggerChannel = int(configFile["Oscilloscope"]["TRIGGER_CHANNEL"])
-        self.TriggerSetting = [int(configFile["Oscilloscope"]["TRIGGER_SETTING_CH"]), str(configFile["Oscilloscope"]["TRIGGER_SETTING_EDGE"]), float(configFile["Oscilloscope"]["TRIGGER_SETTING_TH"]), str(configFile["Oscilloscope"]["TRIGGER_SETTING_MODE"])]
-
         #self.PSChannelList =  [ int(x) for x in configFile["CAEN_PowerSupply"]["ENABLE_CHANNEL"].split(",") ]
         #self.PSDUTChannel =  int(configFile["CAEN_PowerSupply"]["DUT_CHANNEL"])
         #self.PSTriggerChannel = int(configFile["CAEN_PowerSupply"]["TRIGGER_CHANNEL"])
@@ -114,3 +109,6 @@ class DAQConfig:
 
         self.DAQMasterDir = str(configFile["General_Settting"]["MASTER_PATH"])
         self.DAQDataDir = str(configFile["File_Name"]["PARENT_DIR"])
+
+        self.DAQtime = float(configFile["Voltage_Scan"]["nTime"])
+        self.Sleeptime = float(configFile["Voltage_Scan"]["sleepTime"])
