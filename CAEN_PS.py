@@ -24,7 +24,7 @@ class SimpleCaenPowerSupply(object):
         idn = self.inst.query("$BD:"+xx+",CMD:MON,PAR:BDNAME")
 #	print("IDN= "+str(idn) )
         remote_status = self.check_remote_status()
-        if "DT1471ET" in idn:
+        if "DT1471ET" or "DT1470ET" in idn:
           print("\nConnected to CAEN Power Supply.\n")
         else:
           print("Power supply is not available.")
@@ -34,7 +34,7 @@ class SimpleCaenPowerSupply(object):
         else:
             print("Remote access is opened.")
 
-        self.complicance = 1.0 #uA
+        self.compliance = 1.0 #uA
         self.delta_I = 0.5 #uA
         self.I_value = 0.0 #uA
         self.initial_I = 1
@@ -52,7 +52,7 @@ class SimpleCaenPowerSupply(object):
           command = "$BD:"+xx+",CMD:MON,CH:{},PAR:{}".format(channel, comm)
 
 	output = self.inst.query(command)
-        print(output)
+        #print(output)
 	if ( output == ""):
 		print (" CAEN does not answer the query, check connection?")
 		return 1
@@ -162,17 +162,17 @@ class SimpleCaenPowerSupply(object):
 
         return [VMON, IMON]
 
-    def Set_Compliance(self, complicance, rate_of_change):
-        self.complicance = complicance #uA
+    def Set_Compliance(self, compliance, rate_of_change):
+        self.compliance = compliance #uA
         self.delta_I = rate_of_change #uA\
 
-    def Check_Compliacne(self, channel, iValue):
+    def Check_Compliance(self, channel, iValue):
         if self.initial_I == 1:
             self.I_value = iValue
             self.initial_I = 0
         else:
             pass
-        if iValue <= self.complicance:
+        if iValue <= self.compliance:
             self.I_value = iValue
         else:
             dI = iValue - self.I_value

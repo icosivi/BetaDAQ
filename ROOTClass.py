@@ -13,16 +13,6 @@ class ROOTFileOutput():
         
         #self.i_current = array( "d", [0] )
 
-        #self.i_current0 = array( "d", [0] )
-        #self.i_current1 = array( "d", [0] )
-        #self.i_current2 = array( "d", [0] )
-        #self.i_current3 = array( "d", [0] )
-
-        #self.bias_v0 = array( "d", [0] )
-        #self.bias_v1 = array( "d", [0] )
-        #self.bias_v2 = array( "d", [0] )
-        #self.bias_v3 = array( "d", [0] )
-
         self.threshold_level = array("d", [0])
         if opt is None:
             pass
@@ -31,11 +21,6 @@ class ROOTFileOutput():
         else:
             pass
         self.ttree.Branch( "i_timestamp", self.i_timestamp, "i_timestamp/D" )
-
-        #self.ttree.Branch( "i_current0", self.i_current0, "i_current0/D" )
-        #self.ttree.Branch( "i_current1", self.i_current1, "i_current1/D" )
-        #self.ttree.Branch( "i_current2", self.i_current2, "i_current2/D" )
-        #self.ttree.Branch( "i_current3", self.i_current3, "i_current3/D" )
 
         for i in range(len(branch_list)):
             self.w.append( ROOT.std.vector("double")() )
