@@ -80,12 +80,12 @@ class BetaDAQ:
                 voltage_100cycle = []
                 try:
                     while event < self.configFile.NumEvent:
-                    #while (looping_time-start_time) < 600:  --> run for a certain period of time (in seconds)
+                    #while (looping_time-start_time) < 12000:  #--> run for a certain period of time (in seconds)
                     #while True  --> for continuosus running
                         
                         Scope.WaitForTrigger()
     
-                        if event==0 or event%10==0:
+                        if event==0 or event%100==0:
                             print("pass wait")
 
                         outROOTFile.i_timestamp[0] = time.time() - s_time
@@ -95,6 +95,9 @@ class BetaDAQ:
                         #outROOTFile.i_current[0] = current_100cycle
 
                         if event==0 or event%100==0:
+                        #if event==0:
+                            outROOTFile.i_current.clear()
+                            outROOTFile.v_bias.clear()
                             del current_100cycle[:]
                             del voltage_100cycle[:]
                             if 0 in self.configFile.PSDUTChannel:
@@ -114,9 +117,9 @@ class BetaDAQ:
                                 voltage_100cycle.append( PowerSupply.VoltageReader(3) )    
                                 print("PS ch3: Current="+str(PowerSupply.CurrentReader(3))+" Voltage="+str(PowerSupply.VoltageReader(3))+"\n")             
                         
-                        for ch in range(len(self.configFile.PSDUTChannel)):
-                            outROOTFile.i_current[ch].push_back(current_100cycle[ch])
-                            outROOTFile.v_bias[ch].push_back(voltage_100cycle[ch])
+                            for ch in range(len(self.configFile.PSDUTChannel)):
+                                outROOTFile.i_current.push_back(current_100cycle[ch])
+                                outROOTFile.v_bias.push_back(voltage_100cycle[ch])
     
                         event += 1
 
@@ -153,7 +156,7 @@ class BetaDAQ:
                         waveData = ""
                         gc.collect()
                         looping_time = time.time()
-                        if(event%100==0):
+                        if(event%1000==0):
                             date = datetime.datetime.now()
                             print("[{}] Saved event on local disk : {}".format(str(date), event))
 
