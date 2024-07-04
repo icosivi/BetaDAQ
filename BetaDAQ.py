@@ -94,7 +94,7 @@ class BetaDAQ:
                             #current_100cycle = PowerSupply.CurrentReader( self.configFile.PSDUTChannel ) #0
                         #outROOTFile.i_current[0] = current_100cycle
 
-                        if event==0 or event%100==0:
+                        if event==0 or event%1000==0:
                         #if event==0:
                             outROOTFile.i_current.clear()
                             outROOTFile.v_bias.clear()
