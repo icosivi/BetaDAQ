@@ -79,6 +79,7 @@ class BetaDAQ:
                 current_100cycle = []
                 voltage_100cycle = []
                 try:
+                    #  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! #
                     while event < self.configFile.NumEvent:
                     #while (looping_time-start_time) < 12000:  #--> run for a certain period of time (in seconds)
                     #while True  --> for continuosus running
