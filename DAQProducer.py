@@ -32,7 +32,7 @@ class ScopeProducer:
             self.GetWaveform = Produce_GetWaveform()
 
             def Produce_WaitTrigger():
-                def WaitTrigger(timeout=0.0, trigger_scan=None):
+                def WaitTrigger(timeout=1000.0, trigger_scan=None):
                     status = self.Scope.Wait_For_Next_Trigger(timeout,trigger_scan)
                     return status
                 return WaitTrigger
