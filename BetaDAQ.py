@@ -33,7 +33,7 @@ class BetaDAQ:
         #    pass
         #shutil.copy("Sr_Run_" + str(self.configFile.RunNumber) + "_Description.ini",  "/home/daq/Desktop/BetaDAQ")
 
-        Scope = ScopeProducer( self.configFile )
+        #Scope = ScopeProducer( self.configFile )
         PowerSupply = PowerSupplyProducer( self.configFile )
 
         
@@ -82,11 +82,12 @@ class BetaDAQ:
                     #  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! #
                     #while event < self.configFile.NumEvent:
                     #while (looping_time-start_time) < 100000:  #--> run for a certain period of time (in seconds)
-                    while True  #--> for continuosus running
+                    while True:  #--> for continuosus running
                         
-                        Scope.WaitForTrigger()
+                        #Scope.WaitForTrigger()
     
-                        if event==0 or event%100==0:
+                        #if event==0 or event%100==0:
+                        if True:
                             print("pass wait")
 
                         outROOTFile.i_timestamp[0] = time.time() - s_time
@@ -95,8 +96,9 @@ class BetaDAQ:
                             #current_100cycle = PowerSupply.CurrentReader( self.configFile.PSDUTChannel ) #0
                         #outROOTFile.i_current[0] = current_100cycle
 
-                        if event==0 or event%10==0:
+                        #if event==0 or event%10==0:
                         #if event==0:
+                        if True:
                             outROOTFile.i_current.clear()
                             outROOTFile.v_bias.clear()
                             del current_100cycle[:]
@@ -124,42 +126,13 @@ class BetaDAQ:
     
                         event += 1
 
-                        waveData = ""
-
-                        try:
-                            waveData = Scope.GetWaveform( self.configFile.EnableChannelList )
-                        except:
-                            event -= 1
-                            fail_counter += 1
-                            print("fail getting data. {}".format(fail_counter))
-                            if fail_counter == 1000:
-                                break
-                            else:
-                                continue
-    
-                        if len(waveData) == 0:
-                            event -= 1
-                            print("empyt waveData...Please report this issue")
-                            continue
-                        elif len(waveData[0]) != len(self.configFile.EnableChannelList ):
-                            event -= 1
-                            print("waveData and channel mismatch, Please report this issue")
-                            continue
-                        else:
-                            pass
-    
-                        for ch in range(len(self.configFile.EnableChannelList)):
-                            for j in range( len(waveData[0][ch]) ):
-                                outROOTFile.w[ch].push_back( float(waveData[1][ch][j]) )
-                                outROOTFile.t[ch].push_back( waveData[0][ch][j] )
-                        outROOTFile.Fill()
-                        waveData = []
-                        waveData = ""
+                        
                         gc.collect()
                         looping_time = time.time()
-                        if(event%1000==0):
+                        if(event%60==0):
                             date = datetime.datetime.now()
                             print("[{}] Saved event on local disk : {}".format(str(date), event))
+                        time.sleep(60)
 
                 except KeyboardInterrupt:
                     pass
