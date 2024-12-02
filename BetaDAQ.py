@@ -22,18 +22,6 @@ class BetaDAQ:
         CURRENT_FILE = Setup_Imon_File( self.configFile.RunNumber )
         CURRENT_FILE = Check_Imon_File( CURRENT_FILE )
 
-        #current_file = open(CURRENT_FILE, "w")
-
-        #descriptionFile = raw_input("\n Create description file?[y/n]: ")
-        #if "y" in descriptionFile:
-        #    editor = GetEditor("gedit")
-        #    CreateDescription( self.configFile.RunNumber )
-        #    subprocess.call([editor, "Sr_Run_" + str(self.configFile.RunNumber) + "_Description.ini"])
-        #else:
-        #    pass
-        #shutil.copy("Sr_Run_" + str(self.configFile.RunNumber) + "_Description.ini",  "/home/daq/Desktop/BetaDAQ")
-
-        #Scope = ScopeProducer( self.configFile )
         PowerSupply = PowerSupplyProducer( self.configFile )
 
         
@@ -81,8 +69,8 @@ class BetaDAQ:
                 try:
                     #  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! #
                     #while event < self.configFile.NumEvent:
-                    #while (looping_time-start_time) < 100000:  #--> run for a certain period of time (in seconds)
-                    while True:  #--> for continuosus running
+                    while (looping_time-start_time) < 200:  #--> run for a certain period of time (in seconds)
+                    #while True:  #--> for continuosus running
                         
                         #Scope.WaitForTrigger()
     
@@ -132,7 +120,7 @@ class BetaDAQ:
                         if(event%60==0):
                             date = datetime.datetime.now()
                             print("[{}] Saved event on local disk : {}".format(str(date), event))
-                        time.sleep(60)
+                        time.sleep(10)
 
                 except KeyboardInterrupt:
                     pass
