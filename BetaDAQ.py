@@ -69,8 +69,8 @@ class BetaDAQ:
                 try:
                     #  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! #
                     #while event < self.configFile.NumEvent:
-                    while (looping_time-start_time) < 200:  #--> run for a certain period of time (in seconds)
-                    #while True:  #--> for continuosus running
+                    #while (looping_time-start_time) < 200:  #--> run for a certain period of time (in seconds)
+                    while True:  #--> for continuosus running
                         
                         #Scope.WaitForTrigger()
     
@@ -114,7 +114,7 @@ class BetaDAQ:
     
                         event += 1
 
-                        
+                        outROOTFile.Fill()
                         gc.collect()
                         looping_time = time.time()
                         if(event%60==0):
