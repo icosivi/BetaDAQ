@@ -120,7 +120,7 @@ class BetaDAQ:
                         if(event%60==0):
                             date = datetime.datetime.now()
                             print("[{}] Saved event on local disk : {}".format(str(date), event))
-                        time.sleep(10)
+                        time.sleep(60)
 
                 except KeyboardInterrupt:
                     pass

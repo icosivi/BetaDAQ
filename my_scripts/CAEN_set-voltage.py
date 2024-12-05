@@ -7,13 +7,14 @@ rm = visa.ResourceManager("@py")
 #print(rm.list_resources())
 resources = rm.list_resources()
 #print(resources)
-my_instrument = rm.open_resource(resources[2])    #'ASRL/dev/ttyACM0::INSTR'   resources[0]
+my_instrument = rm.open_resource(resources[0])    #'ASRL/dev/ttyACM0::INSTR'   resources[0]
 
-channel = 3
-voltage = 250
+channel = 1
+voltage = 0
 
 # set voltage here
 my_instrument.query("$BD:06,CMD:SET,CH:{},PAR:ON".format(channel))
+my_instrument.query("$BD:06,CMD:SET,CH:{},PAR:OFF".format(channel))  #turn off PS channel
 my_instrument.query("$BD:06,CMD:SET,CH:{},PAR:VSET,VAL:{}".format(channel,voltage))
 
 V_now = 0
@@ -21,12 +22,12 @@ print( "VMON: "+my_instrument.query("$BD:06,CMD:MON,CH:{},PAR:VMON".format(chann
 while abs(float(V_now)- voltage)>2:   #1.0
 	print("Ramping voltage... {}".format( my_instrument.query("$BD:06,CMD:MON,CH:{},PAR:VMON".format(channel)) )+"Set Voltage:{}".format(voltage)+"\n")
 	print("Current... {}".format( my_instrument.query("$BD:06,CMD:MON,CH:{},PAR:IMON".format(channel)) )+"\n")
-	#sys.stdout.flush()
+	sys.stdout.flush()
 	V_now = my_instrument.query("$BD:06,CMD:MON,CH:{},PAR:VMON".format(channel))
 	V_now = V_now.split(",")
 	V_now = V_now[2].split(":")
 	V_now = V_now[1]
-	#time.sleep(1)
+	time.sleep(1)
 print( "Finished, the voltage now is {}".format( my_instrument.query("$BD:06,CMD:MON,CH:{},PAR:VMON".format(channel)) ) )
 print("\n")
 
