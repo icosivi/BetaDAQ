@@ -80,9 +80,9 @@ class BetaDAQ:
                 voltage_100cycle = []
                 try:
                     #  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! #
-                    #while event < self.configFile.NumEvent:
+                    while event < self.configFile.NumEvent:
                     #while (looping_time-start_time) < 100000:  #--> run for a certain period of time (in seconds)
-                    while True  #--> for continuosus running
+                    #while True  #--> for continuosus running
                         
                         Scope.WaitForTrigger()
     
@@ -90,12 +90,13 @@ class BetaDAQ:
                             print("pass wait")
 
                         outROOTFile.i_timestamp[0] = time.time() - s_time
+                        #print("Rate = {}/s".format(event/(time.time()-start_time)))
     
                         #if event==0 or event%100==0:
                             #current_100cycle = PowerSupply.CurrentReader( self.configFile.PSDUTChannel ) #0
                         #outROOTFile.i_current[0] = current_100cycle
 
-                        if event==0 or event%10==0:
+                        if event==0 or event%1000==0:
                         #if event==0:
                             outROOTFile.i_current.clear()
                             outROOTFile.v_bias.clear()
