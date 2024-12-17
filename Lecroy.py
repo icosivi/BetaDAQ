@@ -284,6 +284,7 @@ class LecroyScope(object):
                 if raw:
                     raw_data.append(binary_stream)
                     continue
+                ######ok up to here
                 voltage_data = trcReader(binary_stream, "WAV_DATA", ch)
                 horizontal_offset = trcReader(binary_stream, "HORIZ_OFFSET", ch)
                 horizontal_inter = trcReader(binary_stream, "HORIZ_INTERVAL", ch)
@@ -297,6 +298,7 @@ class LecroyScope(object):
                     time_data.append(t)
                 voltage_list.append(voltage_data)
                 time_list.append(time_data)
+                
             if raw:
                 return raw_data
             else:
@@ -333,7 +335,7 @@ class LecroyScope(object):
 
     #===========================================================================
 
-    def Wait_For_Next_Trigger(self, timeout = 0.0, trigger_scan = None):
+    def Wait_For_Next_Trigger(self, timeout = 10000.0, trigger_scan = None):  #######!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!# timeout = 0.0
         #self.inst.write("ARM;")
         #self.inst.write("ARM;")#" WAIT;")
         #self.inst.write("ARM; WAIT;")

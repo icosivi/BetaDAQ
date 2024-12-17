@@ -13,7 +13,7 @@ if __name__ == "__main__":
     subprocess.call([editor, "BetaDAQ_Config.ini"])  ##editor
 
     DAQ = BetaDAQ("BetaDAQ_Config.ini")
-
+    #DAQ.BetaMeas()
     runningMode = raw_input("\nDo you want to start beta acquisition? [yes, no]: ")
     if "yes" in runningMode:
         DAQ.BetaMeas()

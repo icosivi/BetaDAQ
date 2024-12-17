@@ -16,9 +16,9 @@ class SimpleCaenPowerSupply(object):
         global xx
         rm = visa.ResourceManager("@py")
         resources = rm.list_resources()
-	print("Resources= ")
+        print("Resources= ")
         print(resources)
-        self.inst = rm.open_resource(resources[2])  #resources[2]
+        self.inst = rm.open_resource(resources[0])  #resources[2]
         #self.inst.write_termination("\r")
         #self.inst.read_termination("\r")   #\n
         idn = self.inst.query("$BD:"+xx+",CMD:MON,PAR:BDNAME")
@@ -50,13 +50,12 @@ class SimpleCaenPowerSupply(object):
           command = "$BD:"+xx+",CMD:MON,PAR:{}".format(comm)
         else:
           command = "$BD:"+xx+",CMD:MON,CH:{},PAR:{}".format(channel, comm)
-
-	output = self.inst.query(command)
+        output = self.inst.query(command)
         #print(output)
-	if ( output == ""):
-		print (" CAEN does not answer the query, check connection?")
-		return 1
-	else:
+        if ( output == ""):
+            print (" CAEN does not answer the query, check connection?")
+            return 1
+        else:
  	       output = output.split(",")
  	       #print(output)
  	       #if channel == -1:

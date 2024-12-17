@@ -25,7 +25,8 @@ class ScopeProducer:
             print("Producing scope methods...")
 
             def Produce_GetWaveform():
-                def GetWaveform( ChannelList, mode="binary", seq_mode=True):
+                def GetWaveform( ChannelList, mode="binary", seq_mode=False):
+                #def GetWaveform( ChannelList, mode="binary", seq_mode=True):
                     data = self.Scope.Get_Waveform(ChannelList, mode, seq_mode)
                     return data
                 return GetWaveform
