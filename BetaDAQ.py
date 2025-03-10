@@ -69,6 +69,7 @@ class BetaDAQ:
                 try:
                     #  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! #
                     #while event < self.configFile.NumEvent:
+                    #while event < 10:
                     #while (looping_time-start_time) < 200:  #--> run for a certain period of time (in seconds)
                     while True:  #--> for continuosus running
                         

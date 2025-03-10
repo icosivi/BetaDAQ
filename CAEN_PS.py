@@ -57,11 +57,11 @@ class SimpleCaenPowerSupply(object):
             return 1
         else:
  	       output = output.split(",")
- 	       #print(output)
+ 	       #print("pippoooooooooooooooooo"+str(output))
  	       #if channel == -1:
+ 	        #output = output[2].split(":")
+ 	       #lse:
  	       output = output[2].split(":")
- 	       #else:
- 	       #    output = output[2].split(":")
  	       output = output[1]
  	       return output
 
