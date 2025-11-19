@@ -44,7 +44,7 @@ def Setup_Imon_File( runNum ):
 
     return current_file := updated current monitoring file
     '''
-    return "Sr_Run" + str(runNum) + "_current.txt"
+    return "Run" + str(runNum) + "_current.txt"
 
 
 #===============================================================================
@@ -74,7 +74,7 @@ def Check_File( currentFile ):
 
 
 def CreateDescription( RunNumber ):
-    fileName = "Sr_Run_" + str(RunNumber) + "_Description.ini"
+    fileName = "Run_" + str(RunNumber) + "_Description.ini"
     fileExist = Check_File(fileName)
     if not fileExist:
         with open(fileName, "w") as f:
