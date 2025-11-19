@@ -77,6 +77,7 @@ class DAQConfig:
 
         self.NumEvent = int(configFile["Voltage_Scan"]["nEvent"])
         self.CycleTime = int(configFile["Voltage_Scan"]["CYCLE_TIME"])
+        self.IterTime = int(configFile["Voltage_Scan"]["ITER_TIME"])
         self.TriggerVoltage = int(configFile["Trigger_Setting"]["TRIGGER_VOLTAGE"])
         self.RunNumber = str(configFile["File_Name"]["RUN_NUMBER"])
         self.FileNameSuffix = "_trig"+str(self.TriggerVoltage) +"V"
