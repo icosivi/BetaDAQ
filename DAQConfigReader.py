@@ -21,6 +21,7 @@ class DAQConfig:
         self.VoltageList_3 = []
         
         self.NumEvent = -1
+        self.CycleTime = 0
         self.TriggerVoltage = ""
         self.RunNumber = ""
         self.DAQDataDir = ""
@@ -75,6 +76,8 @@ class DAQConfig:
         
 
         self.NumEvent = int(configFile["Voltage_Scan"]["nEvent"])
+        self.CycleTime = int(configFile["Voltage_Scan"]["CYCLE_TIME"])
+        self.IterTime = int(configFile["Voltage_Scan"]["ITER_TIME"])
         self.TriggerVoltage = int(configFile["Trigger_Setting"]["TRIGGER_VOLTAGE"])
         self.RunNumber = str(configFile["File_Name"]["RUN_NUMBER"])
         self.FileNameSuffix = "_trig"+str(self.TriggerVoltage) +"V"
@@ -91,7 +94,7 @@ class DAQConfig:
             if 3 in self.PSDUTChannel:
                 channel_counter=channel_counter+"_Ch3-"+str(self.VoltageList_3[i])+"V"
 
-            self.FileNameList.append( str("Sr_Run"+str(self.RunNumber)+channel_counter+self.FileNameSuffix ) )
+            self.FileNameList.append( str("Run"+str(self.RunNumber)+channel_counter+self.FileNameSuffix ) )
             channel_counter = ""
 
         
