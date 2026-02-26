@@ -16,9 +16,10 @@ class SimpleCaenPowerSupply(object):
         global xx
         rm = visa.ResourceManager("@py")
         resources = rm.list_resources()
-	print("Resources= ")
+        print("Resources= ")
         print(resources)
-        self.inst = rm.open_resource(resources[2])  #resources[2]
+        # self.inst = rm.open_resource(resources[2])  #resources[2]
+        self.inst = rm.open_resource('ASRL/dev/ttyACM0::INSTR')  #resources[2]
         #self.inst.write_termination("\r")
         #self.inst.read_termination("\r")   #\n
         idn = self.inst.query("$BD:"+xx+",CMD:MON,PAR:BDNAME")
@@ -30,7 +31,7 @@ class SimpleCaenPowerSupply(object):
           print("Power supply is not available.")
         print("Checking remote status...")
         if "LOCAL" in remote_status:
-            raw_input( ColorFormat.yellow + "Remote access is closed " + ColorFormat.end + ", Press ENTER to contitue.")
+            input( ColorFormat.yellow + "Remote access is closed " + ColorFormat.end + ", Press ENTER to contitue.")
         else:
             print("Remote access is opened.")
 
@@ -47,24 +48,25 @@ class SimpleCaenPowerSupply(object):
         command = ''
         output = ''
         if channel == -1:
-          command = "$BD:"+xx+",CMD:MON,PAR:{}".format(comm)
+            command = "$BD:"+xx+",CMD:MON,PAR:{}".format(comm)
         else:
-          command = "$BD:"+xx+",CMD:MON,CH:{},PAR:{}".format(channel, comm)
-
-	output = self.inst.query(command)
+            command = "$BD:"+xx+",CMD:MON,CH:{},PAR:{}".format(channel, comm)
+	    
+        
+        output = self.inst.query(command)
         #print(output)
-	if ( output == ""):
-		print (" CAEN does not answer the query, check connection?")
-		return 1
-	else:
- 	       output = output.split(",")
- 	       #print(output)
- 	       #if channel == -1:
- 	       output = output[2].split(":")
- 	       #else:
- 	       #    output = output[2].split(":")
- 	       output = output[1]
- 	       return output
+        if ( output == ""):
+            print (" CAEN does not answer the query, check connection?")
+            return 1
+        else:
+            output = output.split(",")
+ 	        #print(output)
+ 	        #if channel == -1:
+            output = output[2].split(":")
+ 	        #else:
+ 	        #    output = output[2].split(":")
+            output = output[1]
+            return output
 
     def simple_set(self, channel, par, value):
         command = "$BD:"+xx+",CMD:SET,CH:{},PAR:{},VAL:{}".format(channel,par,value)

@@ -11,7 +11,8 @@ ACQUISIZIONE
   Questo è un esempio di come funziona lo script python. IMP: mettere sempre il backend pyvisa '@py'
 - Per il CAEN: accendere i canali che ci interessano (levetta su "HV ON"), scegliere come LBusAdrr=6 (variabile "xx" nel CAEN_PS.py); BaudRate=9600 ; Interclock=OFF e poi mettersi in remoto, collegandosi al PC tramite USB
 - Per l'oscilloscopio: nelle utilities, scegliere remote e impostare "LXI" come controllo. Collegarsi direttamente al pc via ethernet.
-- Il pc deve essere configurato per vedere l'oscilloscopio: impostazioni di rete -> impostazioni IPV4 --> metodo "manuale" --> aggiungere come IP lo stesso IP dell'oscilloscopio, con l'ultimo numero aumentato di un'unità (192.168.1.12 --> 192.168.1.13) la NetMask è 255.255.0.0 --> salvare. Se i settings dell'oscilloscopio non vengono cambiati dallo script, fare restart dell'oscilloscopio. Se la connessione tra PC e oscilloscopio cade dopo pochi minuti il motivo è l'utilizzo di due Netmask diversi tra PC e Scope.
+- Il pc deve essere configurato per vedere l'oscilloscopio: impostazioni di rete -> impostazioni IPV4 --> metodo "manuale" --> aggiungere come IP lo stesso IP dell'oscilloscopio, con l'ultimo numero aumentato di un'unità (192.168.1.12 --> 192.168.1.13) la NetMask è 255.255.0.0 --> salvare. Bisogna poi selezionare il MAC Adress corretto (enp4s0).
+Se i settings dell'oscilloscopio non vengono cambiati dallo script, fare restart dell'oscilloscopio. Se la connessione tra PC e oscilloscopio cade dopo pochi minuti il motivo è l'utilizzo di due Netmask diversi tra PC e Scope. ATTENZIONE, nel Betaconfig.ini l'indirizzo IP deve essere quello corretto (ossia non aumentato di 1 come nella scheda di rete.
 - Se invece si sceglie di parlare all'oscilloscopio via rete locale (sempre ETHERNET), scegliere sempre LXI come tipo di connessione. Collegare pc e oscilloscopio alla rete. 
 
 - Lanciare l'acquisizione: python DAQRunner.py

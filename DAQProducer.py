@@ -25,14 +25,13 @@ class ScopeProducer:
             print("Producing scope methods...")
 
             def Produce_GetWaveform():
-                def GetWaveform( ChannelList, mode="binary", seq_mode=True):
-                    data = self.Scope.Get_Waveform(ChannelList, mode, seq_mode)
-                    return data
+                def GetWaveform( ChannelList):
+                    return self.Scope.Get_Waveform(ChannelList)
                 return GetWaveform
             self.GetWaveform = Produce_GetWaveform()
 
             def Produce_WaitTrigger():
-                def WaitTrigger(timeout=0.0, trigger_scan=None):
+                def WaitTrigger(timeout=1000.0, trigger_scan=None):
                     status = self.Scope.Wait_For_Next_Trigger(timeout,trigger_scan)
                     return status
                 return WaitTrigger

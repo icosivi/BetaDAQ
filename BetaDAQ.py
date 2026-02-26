@@ -36,15 +36,15 @@ class BetaDAQ:
         Scope = ScopeProducer( self.configFile )
         PowerSupply = PowerSupplyProducer( self.configFile )
 
-        
-        if self.configFile.PSTriggerChannel in {0,1,2,3}: 
+
+        if self.configFile.PSTriggerChannel in {0,1,2,3}:
             PowerSupply.SetVoltage(self.configFile.PSTriggerChannel, self.configFile.TriggerVoltage)
 
-        
+
         for i in range(len(self.configFile.FileNameList)):
 
-            V_check = []   
-            
+            V_check = []
+
             #PowerSupply.SetVoltage( self.configFile.PSDUTChannel, self.configFile.VoltageList[i] )
             #V_Check = PowerSupply.ConfirmVoltage( self.configFile.PSDUTChannel, self.configFile.VoltageList[i] )
 
@@ -63,12 +63,13 @@ class BetaDAQ:
             if 3 in self.configFile.PSDUTChannel:
                 PowerSupply.SetVoltage( 3, self.configFile.VoltageList_3[i] )
                 V_check.append(PowerSupply.ConfirmVoltage( 3, self.configFile.VoltageList_3[i] ))
-            
+
 
             if all(V_check):
                 dataFileName = self.configFile.FileNameList[i]+".root"
                 outROOTFile = ROOTFileOutput(dataFileName, self.configFile.EnableChannelList, self.configFile.PSDUTChannel )
-                print("Ready for data taking")
+                date = datetime.datetime.now()
+                print("[{}] Ready for data taking".format(str(date)))
 
                 start_time = time.time()
                 s_time = start_time
@@ -78,91 +79,91 @@ class BetaDAQ:
 
                 current_100cycle = []
                 voltage_100cycle = []
+                outROOTFile.i_current.clear()
+                outROOTFile.v_bias.clear()
+                outROOTFile.i_current.resize(len(self.configFile.PSDUTChannel), 0.0)
+                outROOTFile.v_bias.resize(len(self.configFile.PSDUTChannel), 0.0)
+
                 try:
+                    #  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! #
                     while event < self.configFile.NumEvent:
-                    #while (looping_time-start_time) < 12000:  #--> run for a certain period of time (in seconds)
-                    #while True  --> for continuosus running
-                        
+                    #while (looping_time-start_time) < 100000:  #--> run for a certain period of time (in seconds)
+                    #while True
+
                         Scope.WaitForTrigger()
-    
-                        if event==0 or event%100==0:
-                            print("pass wait")
 
                         outROOTFile.i_timestamp[0] = time.time() - s_time
-    
-                        #if event==0 or event%100==0:
-                            #current_100cycle = PowerSupply.CurrentReader( self.configFile.PSDUTChannel ) #0
-                        #outROOTFile.i_current[0] = current_100cycle
-
-                        if event==0 or event%100==0:
-                        #if event==0:
-                            outROOTFile.i_current.clear()
-                            outROOTFile.v_bias.clear()
-                            del current_100cycle[:]
-                            del voltage_100cycle[:]
-                            if 0 in self.configFile.PSDUTChannel:
-                                current_100cycle.append( PowerSupply.CurrentReader(0) )
-                                voltage_100cycle.append( PowerSupply.VoltageReader(0) ) 
-                                print("PS ch0: Current="+str(PowerSupply.CurrentReader(0))+" Voltage="+str(PowerSupply.VoltageReader(0))+"\n")
-                            if 1 in self.configFile.PSDUTChannel:
-                                current_100cycle.append( PowerSupply.CurrentReader(1) ) 
-                                voltage_100cycle.append( PowerSupply.VoltageReader(1) )
-                                print("PS ch1: Current="+str(PowerSupply.CurrentReader(1))+" Voltage="+str(PowerSupply.VoltageReader(1))+"\n")
-                            if 2 in self.configFile.PSDUTChannel:
-                                current_100cycle.append( PowerSupply.CurrentReader(2) ) 
-                                voltage_100cycle.append( PowerSupply.VoltageReader(2) )
-                                print("PS ch2: Current="+str(PowerSupply.CurrentReader(2))+" Voltage="+str(PowerSupply.VoltageReader(2))+"\n")
-                            if 3 in self.configFile.PSDUTChannel:
-                                current_100cycle.append( PowerSupply.CurrentReader(3) )  
-                                voltage_100cycle.append( PowerSupply.VoltageReader(3) )    
-                                print("PS ch3: Current="+str(PowerSupply.CurrentReader(3))+" Voltage="+str(PowerSupply.VoltageReader(3))+"\n")             
-                        
-                            for ch in range(len(self.configFile.PSDUTChannel)):
-                                outROOTFile.i_current.push_back(current_100cycle[ch])
-                                outROOTFile.v_bias.push_back(voltage_100cycle[ch])
-    
-                        event += 1
-
-                        waveData = ""
 
                         try:
                             waveData = Scope.GetWaveform( self.configFile.EnableChannelList )
-                        except:
-                            event -= 1
+                            if len(waveData) == 0:
+                                raise RuntimeError("empty waveData...")
+                            elif len(waveData[0]) != len(self.configFile.EnableChannelList ):
+                                raise RuntimeError("waveData and channel mismatch")
+
+                            # waveData = [time, voltage, seg_count, points_on_screen_count]
+                            # voltage[ch_index][seg_index][point_index] (same for time)
+                            for seg in range(len(waveData[0][0])):
+                                for ch in range(len(self.configFile.EnableChannelList)):
+                                    # TODO Use memcpy on waveData[1][ch][seg].data and waveData[0][ch].data
+                                    # outROOTFile.w.resize(waveData[1][ch][seg][j].size)  # TODO Remove the clear in outROOTFile.Fill()
+                                    # outROOTFile.t.resize(waveData[0][ch][seg][j].size)  # TODO Remove the clear in outROOTFile.Fill()
+                                    # ROOT.std.memcpy(outROOTFile.w[j].data(), waveData[1][ch][seg], waveData[1][ch][seg].nbytes)
+                                    # ROOT.std.memcpy(outROOTFile.t[j].data(), waveData[0][ch][seg], waveData[0][ch][seg].nbytes)
+                                    for j in range( len(waveData[0][ch][seg]) ):
+                                        outROOTFile.w[ch].push_back( float(waveData[1][ch][seg][j]) )
+                                        outROOTFile.t[ch].push_back( waveData[0][ch][seg][j] )
+                                outROOTFile.Fill()  # This also clears the w and t vectors
+
+                                if event%1000==0:
+                                    #current_100cycle = PowerSupply.CurrentReader( self.configFile.PSDUTChannel ) #0
+                                    #outROOTFile.i_current[0] = current_100cycle
+
+                                    if event%5000 == 0:
+                                        outROOTFile.i_current.clear()
+                                        outROOTFile.v_bias.clear()
+                                        del current_100cycle[:]
+                                        del voltage_100cycle[:]
+                                        if 0 in self.configFile.PSDUTChannel:
+                                            current_100cycle.append( PowerSupply.CurrentReader(0) )
+                                            voltage_100cycle.append( PowerSupply.VoltageReader(0) )
+                                            print("PS ch0: Current="+str(PowerSupply.CurrentReader(0))+" Voltage="+str(PowerSupply.VoltageReader(0)))
+                                        if 1 in self.configFile.PSDUTChannel:
+                                            current_100cycle.append( PowerSupply.CurrentReader(1) )
+                                            voltage_100cycle.append( PowerSupply.VoltageReader(1) )
+                                            print("PS ch1: Current="+str(PowerSupply.CurrentReader(1))+" Voltage="+str(PowerSupply.VoltageReader(1)))
+                                        if 2 in self.configFile.PSDUTChannel:
+                                            current_100cycle.append( PowerSupply.CurrentReader(2) )
+                                            voltage_100cycle.append( PowerSupply.VoltageReader(2) )
+                                            print("PS ch2: Current="+str(PowerSupply.CurrentReader(2))+" Voltage="+str(PowerSupply.VoltageReader(2)))
+                                        if 3 in self.configFile.PSDUTChannel:
+                                            current_100cycle.append( PowerSupply.CurrentReader(3) )
+                                            voltage_100cycle.append( PowerSupply.VoltageReader(3) )
+                                            print("PS ch3: Current="+str(PowerSupply.CurrentReader(3))+" Voltage="+str(PowerSupply.VoltageReader(3)))
+
+                                        for ch in range(len(self.configFile.PSDUTChannel)):
+                                            outROOTFile.i_current.push_back(current_100cycle[ch])
+                                            outROOTFile.v_bias.push_back(voltage_100cycle[ch])
+
+                                    date = datetime.datetime.now()
+                                    print("[{}] Saved event on local disk : {}".format(str(date), event))
+
+                                event += 1
+
+                                if event >= self.configFile.NumEvent:
+                                    break
+                                
+                            gc.collect()  # TODO We may want to try to remove this!
+
+                        except Exception as ex:
                             fail_counter += 1
-                            print("fail getting data. {}".format(fail_counter))
+                            print("failed getting data ({}). {}".format(ex, fail_counter))
                             if fail_counter == 1000:
                                 break
-                            else:
-                                continue
-    
-                        if len(waveData) == 0:
-                            event -= 1
-                            print("empyt waveData...Please report this issue")
-                            continue
-                        elif len(waveData[0]) != len(self.configFile.EnableChannelList ):
-                            event -= 1
-                            print("waveData and channel mismatch, Please report this issue")
-                            continue
-                        else:
-                            pass
-    
-                        for ch in range(len(self.configFile.EnableChannelList)):
-                            for j in range( len(waveData[0][ch]) ):
-                                outROOTFile.w[ch].push_back( float(waveData[1][ch][j]) )
-                                outROOTFile.t[ch].push_back( waveData[0][ch][j] )
-                        outROOTFile.Fill()
-                        waveData = []
-                        waveData = ""
-                        gc.collect()
-                        looping_time = time.time()
-                        if(event%1000==0):
-                            date = datetime.datetime.now()
-                            print("[{}] Saved event on local disk : {}".format(str(date), event))
 
                 except KeyboardInterrupt:
                     pass
-                        
+
                 outROOTFile.Close()
                 #currentAfter = PowerSupply.CurrentReader( self.configFile.PSDUTChannel )
                 #current_file.write("{}:{}:{}\n".format(self.configFile.VoltageList[i], "After", currentAfter))
