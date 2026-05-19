@@ -4,6 +4,7 @@ DAQ Configuration reader class
 
 import configparser  #ConfigParser per Python2
 import os
+import sys
 
 class DAQConfig:
     def __init__(self):
@@ -49,7 +50,7 @@ class DAQConfig:
             print("DAQ configuration file is read")
         except:
             print("Cannot find DAQ configuration file. Exiting")
-            os.exit()
+            sys.exit(1)
 
         self.ScopeName = str(configFile["Oscilloscope"]["SCOPE_NAME"])
 

@@ -35,21 +35,28 @@ class LecroyScope(object):
             time.sleep(0.01)
         else:
             print("\nUnable to connect to Lecroy Wavepro 725zi Oscilloscope.\n")
-            board = 0
-            while(True):
-                print("\n retrying board {}...".format(board))
-                self.inst = visa.ResourceManager("@py").open_resource("TCPIP"+ str(board) +"::" + ip_address + "::inst0::INSTR")
-                #self.inst = visa.ResourceManager("@py").open_resource("VXI0"+ str(board) +"::" + ip_address + "::inst0::INSTR")
-                #self.inst.write("*IDN?;")
-                idn = self.inst.read()
-                if "LECROY" in idn:
-                    print("\nConnected to Lecroy Wavepro 725zi Oscilloscope.\n")
-                    time.sleep(0.01)
-                    break
-                else:
+            max_board = 3
+            max_retries = 5
+            connected = False
+            for board in range(max_board + 1):
+                for attempt in range(max_retries):
+                    print("\n retrying board {} (attempt {}/{})...".format(board, attempt + 1, max_retries))
+                    try:
+                        self.inst = visa.ResourceManager("@py").open_resource("TCPIP"+ str(board) +"::" + ip_address + "::inst0::INSTR")
+                        idn = self.inst.read()
+                        if "LECROY" in idn:
+                            print("\nConnected to Lecroy Wavepro 725zi Oscilloscope.\n")
+                            time.sleep(0.01)
+                            connected = True
+                            break
+                    except Exception as e:
+                        print("\nError on board {} attempt {}: {}".format(board, attempt + 1, e))
                     print("\nStill unable to connect to Lecroy Wavepro 725zi Oscilloscope.\n")
-                    board += 1
-                    #return
+                    time.sleep(1)
+                if connected:
+                    break
+            if not connected:
+                raise RuntimeError("Could not connect to Lecroy scope at {} after {} boards x {} attempts.".format(ip_address, max_board + 1, max_retries))
 
         self.inst.timeout = 100000000
 

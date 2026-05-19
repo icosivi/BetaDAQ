@@ -25,7 +25,7 @@ class SimpleCaenPowerSupply(object):
         idn = self.inst.query("$BD:"+xx+",CMD:MON,PAR:BDNAME")
 #	print("IDN= "+str(idn) )
         remote_status = self.check_remote_status()
-        if "DT1471ET" or "DT1470ET" in idn:
+        if "DT1471ET" in idn or "DT1470ET" in idn:
           print("\nConnected to CAEN Power Supply.\n")
         else:
           print("Power supply is not available.")

@@ -2,6 +2,11 @@ from BetaDAQ import *
 from general import *
 import subprocess
 
+try:
+    raw_input
+except NameError:
+    raw_input = input  # Python 3
+
 editor = GetEditor("gedit")
 
 if __name__ == "__main__":
