@@ -1,0 +1,77 @@
+[Voltage_Scan]
+
+#list of voltage for BetaScope Scan
+#MUST be of same length
+#VOLTAGE_LIST= 0
+VOLTAGE_LIST_0=180
+VOLTAGE_LIST_1=180
+VOLTAGE_LIST_2=180
+VOLTAGE_LIST_3=180
+
+nEvent=2000
+
+[Trigger_Setting]
+
+TRIGGER_VOLTAGE=180
+
+[File_Name]
+
+#Run number
+RUN_NUMBER = 999
+
+#File name, DUT first, Trigger Second, for ex:
+#PARENT_DIR = FAST3_EXFLU1_W5_30um_20C_500MHz_LowCapacitance
+#PARENT_DIR = HPK5_W2_teststructure6_Irr1E15neg25C_3
+PARENT_DIR = CH0-UZH1_CH1-UZH3_CH2-UZH17_CH3-UZH18_CH4-Trig1SC_CH5-Trig2UZH
+
+[Oscilloscope]
+
+#name of the Scope
+SCOPE_NAME = lecroy
+
+#ip address
+SCOPE_IP_ADDRESS=192.168.137.1
+#SCOPE_IP_ADDRESS=169.254.55.84 
+#SCOPE_IP_ADDRESS=192.168.0.3
+#SCOPE_IP_ADDRESS=192.168.0.110
+#SCOPE_IP_ADDRESS=169.254.194.131
+#SCOPE_IP_ADDRESS=192.168.22.12
+#channel on the scope
+ENABLE_CHANNEL=1,2,3,4,5,6
+
+#trigger sensor scope channel, single value
+TRIGGER_CHANNEL=6
+
+#dut scope channel, separate by comma
+DUT_CHANNEL=1,2,3,4,5
+
+#Trigger type setting on the scope, Threshold is unit of V
+TRIGGER_SETTING_CH=6
+TRIGGER_SETTING_EDGE=NEG
+TRIGGER_SETTING_TH=-0.040
+TRIGGER_SETTING_MODE=NORM
+# NORM
+#TRIG for Keysight
+
+[CAEN_PowerSupply]
+#power supply channels
+ENABLE_CHANNEL=0,1,2,3
+
+#power supply dut channels
+DUT_CHANNEL=0,1,2,3
+
+#power supply trigger channels
+TRIGGER_CHANNEL=5
+SOFTWARE_COMPLIANCE = 120.0
+#uA
+
+[General_Settting]
+
+#MASTER_PATH = /home/daq/Desktop/TB10/data/raw_data
+#MASTER_PATH = /home/daq/Desktop/HPK5
+MASTER_PATH = /media/daq/Expansion/ETL_Preseries_TB_SPS
+#MASTER_PATH = /home/daq/Desktop/RobW
+#MASTER_PATH =/home/daq/Desktop/FAST3_settembre25
+#MASTER_PATH =/media/daq/Elements/Charge_screening/raw
+#MASTER_PATH =/media/daq/TOSHIBA EXT/CERN_TB_July2023/raw
+#MASTER_PATH =/media/daq/Elements_EXFlu/EXFLU1/Compensated/raw

@@ -10,7 +10,7 @@ if __name__ == "__main__":
     mode = ["beta", "ts"]
 
     print("\n *** Open Configuration file *** \n")
-    subprocess.call([editor, "BetaDAQ_Config.ini"])  ##editor
+    #subprocess.call([editor, "BetaDAQ_Config.ini"])  ##editor
 
     DAQ = BetaDAQ("BetaDAQ_Config.ini")
 
