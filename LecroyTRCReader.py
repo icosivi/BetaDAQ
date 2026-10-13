@@ -81,12 +81,12 @@ WAVE_DESC_STRUCT = "<16s16sHHIIIIIIIIII16sI16sIIIIIIIIIIHHffffHHfdd48s48sfdBBBBH
 
 def trc_reader(raw_data):
     # Find offset
-    off = raw_data.index('WAVEDESC')  # raw_data.index('#9') + 11
+    off = raw_data.index(b'WAVEDESC')  # raw_data.index('#9') + 11
     # Decode struct
     fields = struct.unpack_from(WAVE_DESC_STRUCT, raw_data, offset=off)
     fields += (None,) * 6
     wd = WaveDesc(*fields)
-    if not wd.descriptor_name.startswith('WAVEDESC\x00'):
+    if not wd.descriptor_name.startswith(b'WAVEDESC\x00'):
         raise RuntimeError("Invalid data from the oscilloscope")
     if wd.comm_order == 0:
         raise RuntimeError("Oscilloscope uses big-endian. Use COMM_ORDER LO.")

@@ -6,6 +6,7 @@ Scope and Power supply producer
 from Lecroy import *
 from CAEN_PS import *
 import datetime
+import os
 import threading
 import time
 
@@ -113,15 +114,17 @@ class PowerSupplyProducer:
     def StartCurrentMonitor(self, channel_list, fileName, interval=300.0):
         self._monitor_channels = list(channel_list)
         self._monitor_stop = threading.Event()
+        write_header = not os.path.exists(fileName) or os.path.getsize(fileName) == 0
         self._monitor_file = open(fileName, "a")
-        if self._monitor_file.tell() == 0:
+        if write_header:
             header = ["date", "unix_time"]
             for ch in self._monitor_channels:
                 header += ["V{}[V]".format(ch), "I{}[uA]".format(ch)]
             self._monitor_file.write(",".join(header) + "\n")
         # first reading done here, so MonitorLatest() is filled on return
         self._MonitorReadAndWrite()
-        self._monitor_thread = threading.Thread(target=self._MonitorLoop, args=(float(interval),), daemon=True)
+        self._monitor_thread = threading.Thread(target=self._MonitorLoop, args=(float(interval),))
+        self._monitor_thread.daemon = True  # no daemon= kwarg in Python 2
         self._monitor_thread.start()
 
     def StopCurrentMonitor(self):
