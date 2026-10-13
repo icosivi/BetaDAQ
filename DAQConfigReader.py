@@ -22,6 +22,7 @@ class DAQConfig:
         self.VoltageList_3 = []
         
         self.NumEvent = -1
+        self.RunDuration = 0.0 #seconds
         self.TriggerVoltage = ""
         self.RunNumber = ""
         self.DAQDataDir = ""
@@ -39,6 +40,7 @@ class DAQConfig:
         self.PSDUTChannel = [] #""
         self.PSTriggerChannel = ""
         self.PSSoftwareComplicance = ""
+        self.CurrentMonitorInterval = 300.0 #seconds
 
         self.DAQMasterDir = ""
 
@@ -78,6 +80,8 @@ class DAQConfig:
         
 
         self.NumEvent = int(configFile["Voltage_Scan"]["nEvent"])
+        # 0 or empty = no limit. With both limits at 0 the run stops only with Ctrl+C
+        self.RunDuration = float(configFile["Voltage_Scan"].get("RUN_DURATION_H", "") or 0) * 3600.0
         self.TriggerVoltage = int(configFile["Trigger_Setting"]["TRIGGER_VOLTAGE"])
         self.RunNumber = str(configFile["File_Name"]["RUN_NUMBER"])
         self.FileNameSuffix = "_trig"+str(self.TriggerVoltage) +"V"
@@ -112,6 +116,7 @@ class DAQConfig:
         #self.PSTriggerChannel = int(configFile["CAEN_PowerSupply"]["TRIGGER_CHANNEL"])
         
         self.PSSoftwareComplicance = float(configFile["CAEN_PowerSupply"]["SOFTWARE_COMPLIANCE"])
+        self.CurrentMonitorInterval = float(configFile["CAEN_PowerSupply"].get("CURRENT_MONITOR_INTERVAL", "") or 300)
 
         self.DAQMasterDir = str(configFile["General_Settting"]["MASTER_PATH"])
         self.DAQDataDir = str(configFile["File_Name"]["PARENT_DIR"])

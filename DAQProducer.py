@@ -5,6 +5,9 @@ Scope and Power supply producer
 #from DAQConfigReader import *
 from Lecroy import *
 from CAEN_PS import *
+import datetime
+import threading
+import time
 
 class ScopeProducer:
     def __init__(self, configFile ):
@@ -56,6 +59,10 @@ class PowerSupplyProducer:
         self.CurrentReader = ""
         self.Close = ""
 
+        self._monitor_thread = None
+        self._monitor_lock = threading.Lock()
+        self._monitor_latest = {}  # {ch: (VMON[V], IMON[uA])}
+
         if True:
             print("Caen power supply is produced")
             self.PowerSupply = SimpleCaenPowerSupply()
@@ -92,6 +99,71 @@ class PowerSupplyProducer:
 
             def Produce_Close():
                 def Close():
+                    self.StopCurrentMonitor()
                     return self.PowerSupply.close("ALL")
                 return Close
             self.Close = Produce_Close()
+
+    #===========================================================================
+    # Current monitor: background thread reading VMON/IMON of channel_list every
+    # `interval` seconds and appending them to fileName (comma separated).
+    # While it runs it is the ONLY user of the CAEN serial line: do not call
+    # the other PowerSupply methods until StopCurrentMonitor() returns.
+
+    def StartCurrentMonitor(self, channel_list, fileName, interval=300.0):
+        self._monitor_channels = list(channel_list)
+        self._monitor_stop = threading.Event()
+        self._monitor_file = open(fileName, "a")
+        if self._monitor_file.tell() == 0:
+            header = ["date", "unix_time"]
+            for ch in self._monitor_channels:
+                header += ["V{}[V]".format(ch), "I{}[uA]".format(ch)]
+            self._monitor_file.write(",".join(header) + "\n")
+        # first reading done here, so MonitorLatest() is filled on return
+        self._MonitorReadAndWrite()
+        self._monitor_thread = threading.Thread(target=self._MonitorLoop, args=(float(interval),), daemon=True)
+        self._monitor_thread.start()
+
+    def StopCurrentMonitor(self):
+        if self._monitor_thread is None:
+            return
+        self._monitor_stop.set()
+        self._monitor_thread.join()
+        self._monitor_thread = None
+
+    def MonitorLatest(self, ch):
+        '''
+        return the last (VMON, IMON) pair read by the monitor on channel ch
+        '''
+        with self._monitor_lock:
+            return self._monitor_latest.get(ch, (float("nan"), float("nan")))
+
+    def _MonitorLoop(self, interval):
+        try:
+            # one reading every interval, plus a last one when stopped
+            while not self._monitor_stop.wait(interval):
+                self._MonitorReadAndWrite()
+            self._MonitorReadAndWrite()
+        finally:
+            self._monitor_file.close()
+
+    def _MonitorReadAndWrite(self):
+        now = time.time()
+        values = {}
+        for ch in self._monitor_channels:
+            try:
+                values[ch] = (self.VoltageReader(ch), self.CurrentReader(ch))
+            except Exception as ex:
+                print("Current monitor: failed reading PS ch{} ({})".format(ch, ex))
+                values[ch] = (float("nan"), float("nan"))
+        with self._monitor_lock:
+            self._monitor_latest = values
+
+        date = datetime.datetime.fromtimestamp(now).strftime("%Y-%m-%d %H:%M:%S")
+        row = [date, "{:.1f}".format(now)]
+        for ch in self._monitor_channels:
+            row += ["{:.2f}".format(values[ch][0]), "{:.4f}".format(values[ch][1])]
+        self._monitor_file.write(",".join(row) + "\n")
+        self._monitor_file.flush()
+        print("[{}] PS ".format(date) + "  ".join(
+            "ch{}: V={:.1f} I={:.4f}uA".format(ch, values[ch][0], values[ch][1]) for ch in self._monitor_channels))

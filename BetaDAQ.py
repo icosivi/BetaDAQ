@@ -14,6 +14,13 @@ class BetaDAQ:
         self.configFile = DAQConfig()
         self.configFile.ReadDAQConfig( configFileName )
 
+    def _RunFinished(self, event, start_time):
+        if self.configFile.NumEvent > 0 and event >= self.configFile.NumEvent:
+            return True
+        if self.configFile.RunDuration > 0 and time.time() - start_time >= self.configFile.RunDuration:
+            return True
+        return False
+
     def BetaMeas(self):
         MASTER_PATH = self.configFile.DAQMasterDir
         PARENT_DIR = self.configFile.DAQDataDir
@@ -65,8 +72,6 @@ class BetaDAQ:
                 if all(V_check):
                     dataFileName = self.configFile.FileNameList[i]+".root"
                     outROOTFile = ROOTFileOutput(dataFileName, self.configFile.EnableChannelList, self.configFile.PSDUTChannel )
-                    date = datetime.datetime.now()
-                    print("[{}] Ready for data taking".format(str(date)))
 
                     start_time = time.time()
                     s_time = start_time
@@ -74,22 +79,28 @@ class BetaDAQ:
                     event = 0
                     fail_counter = 0
 
-                    current_100cycle = []
-                    voltage_100cycle = []
                     outROOTFile.i_current.clear()
                     outROOTFile.v_bias.clear()
                     outROOTFile.i_current.resize(len(self.configFile.PSDUTChannel), 0.0)
                     outROOTFile.v_bias.resize(len(self.configFile.PSDUTChannel), 0.0)
 
+                    # From here until StopCurrentMonitor() only the monitor thread talks to the CAEN
+                    print("Current monitor every {}s on PS channels {} -> {}".format(self.configFile.CurrentMonitorInterval, self.configFile.PSChannelList, CURRENT_FILE))
+
                     try:
-                        #  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! #
-                        while event < self.configFile.NumEvent:
-                        #while (looping_time-start_time) < 100000:  #--> run for a certain period of time (in seconds)
-                        #while True
+                        PowerSupply.StartCurrentMonitor(self.configFile.PSChannelList, CURRENT_FILE, self.configFile.CurrentMonitorInterval)
+                        date = datetime.datetime.now()
+                        print("[{}] Ready for data taking (nEvent={}, duration={}h)".format(str(date), self.configFile.NumEvent, self.configFile.RunDuration/3600.0))
+
+                        while not self._RunFinished(event, start_time):
 
                             Scope.WaitForTrigger()
 
                             outROOTFile.i_timestamp[0] = time.time() - s_time
+
+                            # Latest monitor reading, same order as PSDUTChannel
+                            for k, ps_ch in enumerate(self.configFile.PSDUTChannel):
+                                outROOTFile.v_bias[k], outROOTFile.i_current[k] = PowerSupply.MonitorLatest(ps_ch)
 
                             try:
                                 waveData = Scope.GetWaveform( self.configFile.EnableChannelList )
@@ -113,41 +124,12 @@ class BetaDAQ:
                                     outROOTFile.Fill()  # This also clears the w and t vectors
 
                                     if event%1000==0:
-                                        #current_100cycle = PowerSupply.CurrentReader( self.configFile.PSDUTChannel ) #0
-                                        #outROOTFile.i_current[0] = current_100cycle
-
-                                        if event%5000 == 0:
-                                            outROOTFile.i_current.clear()
-                                            outROOTFile.v_bias.clear()
-                                            del current_100cycle[:]
-                                            del voltage_100cycle[:]
-                                            if 0 in self.configFile.PSDUTChannel:
-                                                current_100cycle.append( PowerSupply.CurrentReader(0) )
-                                                voltage_100cycle.append( PowerSupply.VoltageReader(0) )
-                                                print("PS ch0: Current="+str(PowerSupply.CurrentReader(0))+" Voltage="+str(PowerSupply.VoltageReader(0)))
-                                            if 1 in self.configFile.PSDUTChannel:
-                                                current_100cycle.append( PowerSupply.CurrentReader(1) )
-                                                voltage_100cycle.append( PowerSupply.VoltageReader(1) )
-                                                print("PS ch1: Current="+str(PowerSupply.CurrentReader(1))+" Voltage="+str(PowerSupply.VoltageReader(1)))
-                                            if 2 in self.configFile.PSDUTChannel:
-                                                current_100cycle.append( PowerSupply.CurrentReader(2) )
-                                                voltage_100cycle.append( PowerSupply.VoltageReader(2) )
-                                                print("PS ch2: Current="+str(PowerSupply.CurrentReader(2))+" Voltage="+str(PowerSupply.VoltageReader(2)))
-                                            if 3 in self.configFile.PSDUTChannel:
-                                                current_100cycle.append( PowerSupply.CurrentReader(3) )
-                                                voltage_100cycle.append( PowerSupply.VoltageReader(3) )
-                                                print("PS ch3: Current="+str(PowerSupply.CurrentReader(3))+" Voltage="+str(PowerSupply.VoltageReader(3)))
-
-                                            for ch in range(len(self.configFile.PSDUTChannel)):
-                                                outROOTFile.i_current.push_back(current_100cycle[ch])
-                                                outROOTFile.v_bias.push_back(voltage_100cycle[ch])
-
                                         date = datetime.datetime.now()
                                         print("[{}] Saved event on local disk : {}".format(str(date), event))
 
                                     event += 1
 
-                                    if event >= self.configFile.NumEvent:
+                                    if self.configFile.NumEvent > 0 and event >= self.configFile.NumEvent:
                                         break
 
                             except Exception as ex:
@@ -160,11 +142,10 @@ class BetaDAQ:
                         print("Acquisition interrupted by user.")
                     finally:
                         outROOTFile.Close()
+                        PowerSupply.StopCurrentMonitor()
 
-                    #currentAfter = PowerSupply.CurrentReader( self.configFile.PSDUTChannel )
-                    #current_file.write("{}:{}:{}\n".format(self.configFile.VoltageList[i], "After", currentAfter))
                     end_time = time.time()
-                    print("Rate = {}/s".format(self.configFile.NumEvent/(end_time-start_time)))
+                    print("{} events in {:.1f} min, Rate = {}/s".format(event, (end_time-start_time)/60.0, event/(end_time-start_time)))
                 else:
                     print("Voltage does not match!")
 
